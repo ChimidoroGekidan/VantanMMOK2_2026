@@ -1,0 +1,14 @@
+{
+    "name": "Fusion.Addons.Drawing",
+    "rootNamespace": "Fusion.Addons.Drawing",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

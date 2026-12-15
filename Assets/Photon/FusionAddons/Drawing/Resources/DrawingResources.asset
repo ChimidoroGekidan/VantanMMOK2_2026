@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b717f202c1f04562b7f73fccf062b167, type: 3}
+  m_Name: DrawingResources
+  m_EditorClassIdentifier: 
+  Solid: {fileID: 2100000, guid: 25cba94886b314740aef5ee6dcf00a22, type: 2}
+  LineIn: {fileID: 2100000, guid: 4e52c323b47bbbe40ba64afdce3331bf, type: 2}
+  LineOut: {fileID: 2100000, guid: 451dbf67a3a83664ebebaf598dd49b51, type: 2}
+  MeshIn: {fileID: 2100000, guid: 84d74703f7677fa4ca40def508ad7cc7, type: 2}
+  MeshOut: {fileID: 2100000, guid: 8b3a367fab27e7a4f9bcfa8d000454b1, type: 2}

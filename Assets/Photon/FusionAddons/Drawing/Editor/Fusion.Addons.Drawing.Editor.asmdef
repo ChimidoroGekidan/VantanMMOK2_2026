@@ -1,0 +1,16 @@
+{
+    "name": "Fusion.Addons.Drawing.Editor",
+    "rootNamespace": "Fusion.Addons.Drawing.Editor",
+    "references": ["GUID:99f5245d22f7b5d4c996133b07fdc099"],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

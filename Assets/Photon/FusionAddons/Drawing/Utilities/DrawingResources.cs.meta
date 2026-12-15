@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: b717f202c1f04562b7f73fccf062b167
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - LineIn: {fileID: 4800000, guid: 116287956bc14d1d8be084336c597e12, type: 3}
+  - LineOut: {fileID: 4800000, guid: 9c9010ede4904096af1028909b5c7b12, type: 3}
+  - MeshIn: {fileID: 4800000, guid: 52bfa3e1c78d4a4f96d1f143cd2aa2d4, type: 3}
+  - MeshOut: {fileID: 4800000, guid: 5a163f3510984e31a753a7adefe8652b, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

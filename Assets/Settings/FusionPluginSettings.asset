@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d88fac7421ed449884c9fc0c1a9059c1, type: 3}
+  m_Name: FusionPluginSettings
+  m_EditorClassIdentifier: Fusion.Unity.Editor::Fusion.Editor.FusionPluginProjectSettings
+  PluginSdkPath: Fusion.Plugin
+  IgnoredAssemblies:
+  - '*.Tests'
+  IncludePaths:
+  - Assets/Scripts/PluginShared
+  AutoExport: 0
+  ExportCallbacks:
+    PostprocessPrefabData:
+      m_PersistentCalls:
+        m_Calls: []
+    PostprocessSceneData:
+      m_PersistentCalls:
+        m_Calls: []
+    PostprocessScriptableObjectData:
+      m_PersistentCalls:
+        m_Calls: []
