@@ -138,3 +138,6 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]ceneDependencyCache*
 
 /Assets/Package
+
+# Project documents (local only)
+/Docs/

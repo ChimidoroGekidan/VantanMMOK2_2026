@@ -11,6 +11,30 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Dungeon/Dungeon.unity
     guid: 5a07a5d81f4e5124f8c1503c5198b091
+  - enabled: 1
+    path: Assets/Develop/Wonka/Wonka_PlayGround.unity
+    guid: 8a4c42486d7307c48a8eefcb1124b633
+  - enabled: 1
+    path: Assets/Develop/Hujimura/PlayGround_Hujimura.unity
+    guid: 296ea12a26e3ff04c9afa97f674ca4f3
+  - enabled: 1
+    path: Assets/Develop/Iwamoto/PlayGround_Iwamoto.unity
+    guid: 84e50e664f364a94295c04f2b6f9556f
+  - enabled: 1
+    path: Assets/Develop/Kanbe/PlayGround_Kanbe.unity
+    guid: 2cbf3d7a3bc219744a1877759dd15ea2
+  - enabled: 1
+    path: Assets/Develop/Kobayashi/PlayGround_Kobayashi.unity
+    guid: 29f2123f81f392a4182289302a7aeff0
+  - enabled: 1
+    path: Assets/Develop/Koundou/PlayGround_Kondou.unity
+    guid: a6fc62f57b915374388e8b68a6f9308b
+  - enabled: 1
+    path: Assets/Develop/Kozaki/PlayGround_Kozaki.unity
+    guid: b6e7003a816382a4a920a251af6850f4
+  - enabled: 1
+    path: Assets/Develop/Matsuoka/PlayGround_Matsuoka.unity
+    guid: 19e7ec4a7ffbb5343b980a83101c15e0
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: cccb8ce9cbf1e4945b603ffd173d996c,
       type: 2}
