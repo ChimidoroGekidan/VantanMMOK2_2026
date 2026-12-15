@@ -24,6 +24,7 @@
                 // （必要な経験値ぶんを引き、余りは次のレベルに持ち越す）
                 _xp -= levelData.XP;
                 _level++;
+                _skillPoints += SkillTreeRules.PointsPerRank;
 
                 // レベルアップするとプレイヤーのHPが回復する
                 Health.Heal(1000);
@@ -42,6 +43,46 @@
 
             // 敵NPCを倒したときの報酬を処理する
             AddXP(enemy.KillXP);
+        }
+
+        /// <summary>Applies a skill purchase after validating points, rank limits, and prerequisites.</summary>
+        [Fusion.PluginCodeExportSettings(Fusion.PluginExportOptions.Export)]
+        public void TryUpgradeSkill(int skillIndex)
+        {
+            if (skillIndex < 0 || skillIndex >= SkillTreeRules.NodeCount)
+                return;
+
+            var skillId = (SkillNodeId)skillIndex;
+            int currentRank = GetSkillRank(skillId);
+            int prerequisiteIndex = SkillTreeRules.GetPrerequisiteIndex(skillIndex);
+
+            if (_skillPoints < SkillTreeRules.PointsPerRank
+                || currentRank >= SkillTreeRules.GetMaxRank(skillIndex)
+                || (prerequisiteIndex >= 0 && GetSkillRank((SkillNodeId)prerequisiteIndex) == 0))
+            {
+                return;
+            }
+
+            if (SkillTreeRules.IsRoot(skillIndex))
+            {
+                int shift = skillIndex * 2;
+                _skillRanksMask = (_skillRanksMask & ~(0x3 << shift)) | ((currentRank + 1) << shift);
+            }
+            else if (skillId == SkillNodeId.BurnDuration)
+                _burnDurationRanks++;
+            else if (skillId == SkillNodeId.BurnDamage)
+                _burnDamageRanks++;
+            else if (skillId == SkillNodeId.FreezeDuration)
+                _freezeDurationRanks++;
+            else if (skillId == SkillNodeId.ShatterDamage)
+                _shatterDamageRanks++;
+            else if (skillId == SkillNodeId.LifestealPower)
+                _lifestealPowerRanks++;
+            else if (skillId == SkillNodeId.Bloodlust)
+                _bloodlustRanks++;
+
+            _skillPoints -= SkillTreeRules.PointsPerRank;
+            _skillTreeRevision++;
         }
     }
 }

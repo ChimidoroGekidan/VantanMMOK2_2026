@@ -53,6 +53,9 @@ namespace FusionCasualMMO
         public override int          Level         => _level;         // レベル（0 始まり。表示は +1）
         public int                   XP            => _xp;            // 経験値
         public int                   Coins         => _coins;         // 所持コイン
+        public int                   SkillPoints   => _skillPoints;   // 使えるスキルポイント
+        public int                   SkillRanksMask => _skillRanksMask; // 能力開放ノードのランクを詰めた同期値
+        public int                   SkillTreeRevision => _skillTreeRevision;
 
         // 非公開メンバー
 
@@ -152,6 +155,24 @@ namespace FusionCasualMMO
         // コインは保護していない普通の同期変数（持ち主なら直接書き換えられる）
         [Networked]
         private int _coins { get; set;}
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _skillPoints { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _skillRanksMask { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _skillTreeRevision { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _burnDurationRanks { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _burnDamageRanks { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _freezeDurationRanks { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _shatterDamageRanks { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _lifestealPowerRanks { get; set; }
+        [Networked(PluginAuthority = true, AllowPrediction = false), PluginCodeExportSettings(PluginExportOptions.Export)]
+        private int _bloodlustRanks { get; set; }
 
         // アビリティなどの行動を切り替えるステートマシン
         private AgentBehaviourMachine _stateMachine;
@@ -167,6 +188,50 @@ namespace FusionCasualMMO
         public void AddCoins(int coins)
         {
             _coins += coins;
+        }
+
+        /// <summary>Returns the replicated rank for one skill node.</summary>
+        public int GetSkillRank(SkillNodeId skillId)
+        {
+            if (skillId == SkillNodeId.BurnDuration)
+                return _burnDurationRanks;
+            if (skillId == SkillNodeId.BurnDamage)
+                return _burnDamageRanks;
+            if (skillId == SkillNodeId.FreezeDuration)
+                return _freezeDurationRanks;
+            if (skillId == SkillNodeId.ShatterDamage)
+                return _shatterDamageRanks;
+            if (skillId == SkillNodeId.LifestealPower)
+                return _lifestealPowerRanks;
+            if (skillId == SkillNodeId.Bloodlust)
+                return _bloodlustRanks;
+
+            int shift = (int)skillId * 2;
+            return (_skillRanksMask >> shift) & 0x3;
+        }
+
+        /// <summary>Checks whether the local player can buy the next rank of a node.</summary>
+        public bool CanUpgradeSkill(SkillNodeId skillId)
+        {
+            int skillIndex = (int)skillId;
+            if (HasPlayerData == false || skillIndex < 0 || skillIndex >= SkillTreeRules.NodeCount)
+                return false;
+
+            if (_skillPoints < SkillTreeRules.PointsPerRank || GetSkillRank(skillId) >= SkillTreeRules.GetMaxRank(skillIndex))
+                return false;
+
+            int prerequisiteIndex = SkillTreeRules.GetPrerequisiteIndex(skillIndex);
+            if (prerequisiteIndex >= 0 && GetSkillRank((SkillNodeId)prerequisiteIndex) == 0)
+                return false;
+
+            return true;
+        }
+
+        /// <summary>Sends an upgrade request for validation by the state authority/server plugin.</summary>
+        public void RequestSkillUpgrade(SkillNodeId skillId)
+        {
+            if (HasInputAuthority && CanUpgradeSkill(skillId))
+                RPC_UpgradeSkill((int)skillId);
         }
 
         /// <summary>
@@ -198,13 +263,21 @@ namespace FusionCasualMMO
                 abilityCooldowns[i] = _abilities[i].Cooldown;
             }
 
-            // レベル・経験値・HP・コイン・クールダウンを1つのデータにして返す
+            // レベル・経験値・HP・コイン・スキルツリー・クールダウンをまとめて返す
             return new PlayerTransferData()
             {
                 Level = _level,
                 XP = _xp,
                 CurrentHealth = Health.CurrentHealth,
                 Coins = _coins,
+                SkillPoints = _skillPoints,
+                SkillRanksMask = _skillRanksMask,
+                BurnDurationRanks = _burnDurationRanks,
+                BurnDamageRanks = _burnDamageRanks,
+                FreezeDurationRanks = _freezeDurationRanks,
+                ShatterDamageRanks = _shatterDamageRanks,
+                LifestealPowerRanks = _lifestealPowerRanks,
+                BloodlustRanks = _bloodlustRanks,
                 AbilityCooldowns = abilityCooldowns,
             };
         }
@@ -214,7 +287,7 @@ namespace FusionCasualMMO
         /// </summary>
         public void LoadPlayerData(PlayerTransferData playerData)
         {
-            // 読み込みが終わるまで「データなし」にしておく（RPC_LoadPlayerXP で true に戻る）
+            // 読み込みが終わるまで「データなし」にしておく（RPC_LoadPlayerProgress で true に戻る）
             HasPlayerData = false;
 
             // アビリティのクールダウンを転送前の状態に戻す
@@ -229,8 +302,11 @@ namespace FusionCasualMMO
             // コインは 'PluginAuthority' で保護されていないので、クライアントから直接設定できる。
             _coins = playerData.Coins;
 
-            // カスタムプラグインを使う場合、レベルとXPはプラグインだけが扱うので、RPC で送る必要がある。
-            RPC_LoadPlayerXP(playerData.Level, playerData.XP);
+            // カスタムプラグインを使う場合、成長データはプラグイン権限なので RPC で送る。
+            RPC_LoadSkillBranchRanks1(playerData.BurnDurationRanks, playerData.BurnDamageRanks);
+            RPC_LoadSkillBranchRanks2(playerData.FreezeDurationRanks, playerData.ShatterDamageRanks);
+            RPC_LoadSkillBranchRanks3(playerData.LifestealPowerRanks, playerData.BloodlustRanks);
+            RPC_LoadPlayerProgress(playerData.Level, playerData.XP, playerData.SkillPoints, playerData.SkillRanksMask);
         }
 
         // NetworkBehaviour の処理
@@ -442,10 +518,14 @@ namespace FusionCasualMMO
         // 状態権限（State Authority）を持っていても、'PluginAuthority' 付きのネットワークプロパティは直接変更できないため、サーバープラグイン経由の RPC を使う必要がある。
         // サーバープラグインを使っていない場合は、このメソッドがその場ですぐ呼ばれる。
         [Rpc(RpcSources.StateAuthority, RpcTargets.StateAuthority, InvokeLocalMode = RpcInvokeLocalMode.ForwardToPlugin)]
-        private void RPC_LoadPlayerXP(int level, int xp)
+        [PluginCodeExportSettings(PluginExportOptions.Export)]
+        private void RPC_LoadPlayerProgress(int level, int xp, int skillPoints, int skillRanksMask)
         {
             _level = level;
             _xp    = xp;
+            _skillPoints = skillPoints;
+            _skillRanksMask = skillRanksMask;
+            _skillTreeRevision++;
 
             // プレイヤーデータを読み込んだ直後に、レベルアップ演出が出てしまわないようにする。
             _lastVisibleLevel = _level;
@@ -453,11 +533,47 @@ namespace FusionCasualMMO
             HasPlayerData = true;
         }
 
+        [Rpc(RpcSources.StateAuthority, RpcTargets.StateAuthority, InvokeLocalMode = RpcInvokeLocalMode.ForwardToPlugin)]
+        [PluginCodeExportSettings(PluginExportOptions.Export)]
+        private void RPC_LoadSkillBranchRanks1(int burnDurationRanks, int burnDamageRanks)
+        {
+            _burnDurationRanks = burnDurationRanks;
+            _burnDamageRanks = burnDamageRanks;
+            _skillTreeRevision++;
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.StateAuthority, InvokeLocalMode = RpcInvokeLocalMode.ForwardToPlugin)]
+        [PluginCodeExportSettings(PluginExportOptions.Export)]
+        private void RPC_LoadSkillBranchRanks2(int freezeDurationRanks, int shatterDamageRanks)
+        {
+            _freezeDurationRanks = freezeDurationRanks;
+            _shatterDamageRanks = shatterDamageRanks;
+            _skillTreeRevision++;
+        }
+
+        [Rpc(RpcSources.StateAuthority, RpcTargets.StateAuthority, InvokeLocalMode = RpcInvokeLocalMode.ForwardToPlugin)]
+        [PluginCodeExportSettings(PluginExportOptions.Export)]
+        private void RPC_LoadSkillBranchRanks3(int lifestealPowerRanks, int bloodlustRanks)
+        {
+            _lifestealPowerRanks = lifestealPowerRanks;
+            _bloodlustRanks = bloodlustRanks;
+            _skillTreeRevision++;
+        }
+
+        /// <summary>Validates and applies a skill upgrade on the state authority.</summary>
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority, InvokeLocalMode = RpcInvokeLocalMode.ForwardToPlugin)]
+        [PluginCodeExportSettings(PluginExportOptions.Export)]
+        private void RPC_UpgradeSkill(int skillIndex)
+        {
+            TryUpgradeSkill(skillIndex);
+        }
+
         // デバッグ用のレベルアップ。レベルは PluginAuthority で守られているので、これも RPC 経由で変更する
         [Rpc(RpcSources.StateAuthority, RpcTargets.StateAuthority, InvokeLocalMode = RpcInvokeLocalMode.ForwardToPlugin)]
         private void RPC_LevelUp()
         {
             ++_level;
+            _skillPoints += SkillTreeRules.PointsPerRank;
         }
 
         /// <summary>

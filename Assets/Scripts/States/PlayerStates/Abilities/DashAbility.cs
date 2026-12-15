@@ -80,5 +80,6 @@ namespace FusionCasualMMO
             _dashCamera.enabled = false;
             _dashEffect.Stop();
         }
+
     }
 }

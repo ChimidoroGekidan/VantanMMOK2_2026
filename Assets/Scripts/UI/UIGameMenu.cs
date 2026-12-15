@@ -210,6 +210,13 @@ namespace FusionCasualMMO
                 Cursor.lockState = CursorLockMode.Locked;
                 Cursor.visible = false;
             }
+
+            // スキルツリーを操作中は、ゲームメニューがカーソルを再ロックしない。
+            if (UISkillTree.IsOpen)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
         }
 
         /// <summary>

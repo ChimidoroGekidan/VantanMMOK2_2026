@@ -156,7 +156,28 @@ namespace FusionCasualMMO
                 var health = _hitColliders[i].GetComponentInParent<Health>();
                 if (health != null)
                 {
-                    health.TakeHit(_damage + _damagePerLevel * Owner.Level, Owner.Object.Id);
+                    int damage = _damage + _damagePerLevel * Owner.Level;
+                    long bloodlustBonus = SkillTreeRules.GetWeightedRanks(Owner.GetSkillRank(SkillNodeId.Bloodlust));
+                    long shatterBonus = health.IsEnemy && health.IsFrozen
+                        ? SkillTreeRules.GetWeightedRanks(Owner.GetSkillRank(SkillNodeId.ShatterDamage))
+                        : 0L;
+                    float damageMultiplier = 1f + bloodlustBonus * 0.01f + shatterBonus * 0.01f;
+                    damage = Mathf.CeilToInt(damage * damageMultiplier);
+
+                    bool hasLifesteal = health.IsEnemy && Owner.GetSkillRank(SkillNodeId.Lifesteal) > 0;
+                    long lifestealBonus = SkillTreeRules.GetWeightedRanks(Owner.GetSkillRank(SkillNodeId.LifestealPower));
+                    float lifestealRate = 0.1f + lifestealBonus * 0.01f;
+                    int availableHealth = health.CurrentHealth;
+                    health.TakeHit(damage, Owner.Object.Id);
+
+                    if (hasLifesteal && Owner.Health.HasStateAuthority)
+                    {
+                        int damageDealt = Mathf.Min(damage, availableHealth);
+                        int healAmount = Mathf.RoundToInt(damageDealt * lifestealRate);
+                        if (healAmount > 0)
+                            Owner.Health.Heal(healAmount);
+                    }
+
                     _hitType = EHitType.Body;
                 }
                 else if (_hitType == EHitType.None)

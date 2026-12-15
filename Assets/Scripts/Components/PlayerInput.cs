@@ -127,6 +127,19 @@ namespace FusionCasualMMO
         /// </summary>
         private void Update()
         {
+            if (UISkillTree.IsOpen)
+            {
+                // UI clicks must not leak into gameplay actions while the skill tree is open.
+                _input.RawMoveDirection = default;
+                _input.LookPointerDelta = default;
+                _input.Jump = false;
+                _input.Walk = false;
+                _input.Interact = false;
+                _input.AbilityButton = 0;
+                _moveResetPending = false;
+                return;
+            }
+
             // カーソルがロックされているときだけ入力を蓄積する。
             // （メニューを開いているときなどは操作させない）
             if (Cursor.lockState != CursorLockMode.Locked)

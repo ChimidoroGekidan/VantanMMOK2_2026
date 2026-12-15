@@ -36,7 +36,7 @@ namespace FusionCasualMMO
                 return 0f;
 
             // 1 −（残り時間 ÷ クールダウンの長さ）
-            return 1f - _cooldownTimer.RemainingTime(Runner).GetValueOrDefault() / _cooldownDuration;
+            return Mathf.Clamp01(1f - _cooldownTimer.RemainingTime(Runner).GetValueOrDefault() / Mathf.Max(0.01f, _cooldownDuration));
         }
 
         /// <summary>

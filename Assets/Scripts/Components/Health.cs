@@ -20,8 +20,10 @@ namespace FusionCasualMMO
         // Expired(Runner) は「TickTimer の時間切れ」を判定するFusionのメソッド。
         public bool  IsFinished    => _currentHealth <= 0 && _deathCooldown.Expired(Runner);
         public int   CurrentHealth => _currentHealth;
+        public bool  IsEnemy       => _owner is Enemy;
         // 最大HP ＝ 基本HP ＋ レベルごとの上昇量 × レベル（持ち主がいなければレベル0扱い）
         public int   MaxHealth     => _baseHealth + _healthPerLevel * (_owner != null ? _owner.Level : 0);
+        public bool  IsFrozen     => _owner is Enemy && !_freezeTimer.ExpiredOrNotRunning(Runner);
 
         // 被弾したときの「見た目用」イベント（引数：被弾後も生きているか）
         public Action<bool> HitReceivedRender;
@@ -60,6 +62,16 @@ namespace FusionCasualMMO
         private int _hitCount { get; set; }      // これまでに被弾した回数（被弾演出を出すために使う）
         [Networked]
         private TickTimer _deathCooldown { get; set; } // 死亡から復活可能になるまでのタイマー
+        [Networked]
+        private TickTimer _burnTickTimer { get; set; }
+        [Networked]
+        private int _burnTicksRemaining { get; set; }
+        [Networked]
+        private int _burnDamagePerTick { get; set; }
+        [Networked]
+        private NetworkId _burnInstigator { get; set; }
+        [Networked]
+        private TickTimer _freezeTimer { get; set; }
 
         // 自分の画面で、何回目の被弾まで演出を出したかを覚えておく（同期しないローカル変数）
         private int _localHitCount;
@@ -100,7 +112,7 @@ namespace FusionCasualMMO
                 return;
 
             // 現在HP＋回復量 と 最大HP の小さいほうを採用する
-            _currentHealth = Mathf.Min(_currentHealth + healAmount, MaxHealth);
+            _currentHealth = (int)Math.Min((long)_currentHealth + Math.Max(0, healAmount), MaxHealth);
         }
 
         /// <summary>
@@ -111,6 +123,8 @@ namespace FusionCasualMMO
             _currentHealth = MaxHealth;
             // default を入れると TickTimer は「未使用」の状態に戻る
             _deathCooldown = default;
+            ClearBurn();
+            _freezeTimer = default;
         }
 
         /// <summary>
@@ -142,6 +156,32 @@ namespace FusionCasualMMO
 
             // 生成時点までの被弾は演出済み扱いにする（途中参加で古い被弾演出が出ないように）
             _localHitCount = _hitCount;
+        }
+
+        public override void FixedUpdateNetwork()
+        {
+            if (HasStateAuthority == false || _burnTicksRemaining <= 0 || _burnTickTimer.Expired(Runner) == false)
+                return;
+
+            if (IsAlive == false)
+            {
+                ClearBurn();
+                return;
+            }
+
+            var source = Runner.FindObject(_burnInstigator);
+            PlayerRef killer = source != null ? source.InputAuthority : default;
+            ApplyDamage(_burnDamagePerTick, _burnInstigator, killer);
+
+            _burnTicksRemaining--;
+            if (_burnTicksRemaining > 0 && IsAlive)
+            {
+                _burnTickTimer = TickTimer.CreateFromSeconds(Runner, 1f);
+            }
+            else
+            {
+                ClearBurn();
+            }
         }
 
         /// <summary>
@@ -218,7 +258,9 @@ namespace FusionCasualMMO
         {
             if (Runner.HasCustomPlugin == true)
             {
-                // ダメージ計算はサーバープラグイン側で処理済みなので、ここでは被弾コールバックだけを呼ぶ。
+                // ダメージ計算はサーバープラグイン側で処理済みなので、状態効果と被弾コールバックだけを扱う。
+                if (HasStateAuthority && IsAlive)
+                    ApplyElementalEffects(instigator, damage);
                 HitReceived?.Invoke(instigator);
                 return;
             }
@@ -227,22 +269,72 @@ namespace FusionCasualMMO
             if (IsAlive == false)
                 return;
 
-            // HPを減らし、被弾回数を増やす（この値が全員に同期され、各自の Render で演出が出る）
-            _currentHealth -= damage;
+            ApplyDamage(damage, instigator, info.Source);
+            if (IsAlive)
+                ApplyElementalEffects(instigator, damage);
+        }
+
+        private void ApplyDamage(int damage, NetworkId instigator, PlayerRef killer)
+        {
+            if (IsAlive == false)
+                return;
+
+            _currentHealth = Mathf.Max(0, _currentHealth - Mathf.Max(0, damage));
             _hitCount++;
 
             if (IsAlive == false)
             {
-                // 死亡したので、死亡後のクールダウン（復活までの待ち時間）を開始する
-                _currentHealth = 0;
                 _deathCooldown = TickTimer.CreateFromSeconds(Runner, _deathTime);
-
-                // とどめを刺したプレイヤー（RPCの送信者）に「倒した」ことを知らせる
-                RPC_ConfirmKill(info.Source);
+                RPC_ConfirmKill(killer);
             }
 
-            // 被弾した処理用イベントを呼ぶ（敵のAIが反撃相手を決めるときなどに使う）
             HitReceived?.Invoke(instigator);
+        }
+
+        private void ApplyElementalEffects(NetworkId instigator, int hitDamage)
+        {
+            if (_owner is not Enemy)
+                return;
+
+            var attackerObject = Runner.FindObject(instigator);
+            if (attackerObject == null || attackerObject.TryGetBehaviour(out Player attacker) == false)
+                return;
+
+            int burnRank = attacker.GetSkillRank(SkillNodeId.Burning);
+            long burnDurationBonus = SkillTreeRules.GetWeightedRanks(attacker.GetSkillRank(SkillNodeId.BurnDuration));
+            long burnDamageBonus = SkillTreeRules.GetWeightedRanks(attacker.GetSkillRank(SkillNodeId.BurnDamage));
+            int burnDamagePerTick = burnRank > 0
+                ? Mathf.Max(1, Mathf.CeilToInt(Mathf.Max(0, hitDamage) * (0.04f + burnDamageBonus * 0.01f)))
+                : 0;
+            int burnTicks = burnRank > 0 ? (int)Math.Min(int.MaxValue, 3L + burnDurationBonus) : 0;
+            int freezeRank = attacker.GetSkillRank(SkillNodeId.Freezing);
+            long freezeDurationBonus = SkillTreeRules.GetWeightedRanks(attacker.GetSkillRank(SkillNodeId.FreezeDuration));
+            float freezeDuration = freezeRank > 0
+                ? 0.4f + freezeDurationBonus
+                : 0f;
+
+            if (burnDamagePerTick > 0 && burnTicks > 0)
+            {
+                _burnDamagePerTick = Mathf.Max(_burnDamagePerTick, burnDamagePerTick);
+                _burnTicksRemaining = burnTicks;
+                _burnInstigator = instigator;
+                _burnTickTimer = TickTimer.CreateFromSeconds(Runner, 1f);
+            }
+
+            if (freezeDuration > 0f)
+            {
+                float remaining = _freezeTimer.RemainingTime(Runner).GetValueOrDefault();
+                if (remaining < freezeDuration)
+                    _freezeTimer = TickTimer.CreateFromSeconds(Runner, freezeDuration);
+            }
+        }
+
+        private void ClearBurn()
+        {
+            _burnTicksRemaining = 0;
+            _burnDamagePerTick = 0;
+            _burnInstigator = default;
+            _burnTickTimer = default;
         }
 
         /// <summary>

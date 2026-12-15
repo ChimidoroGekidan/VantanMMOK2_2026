@@ -188,6 +188,14 @@ namespace FusionCasualMMO
             if (Health.IsAlive == false)
                 return;
 
+            if (Health.IsFrozen)
+            {
+                if (NavMeshAgent.isOnNavMesh)
+                    NavMeshAgent.isStopped = true;
+                KCC.SetActive(false);
+                return;
+            }
+
             // レベルの調整と、センサーによる周囲の確認
             UpdateAreaLevel();
             ProcessSensors();

@@ -30,6 +30,14 @@ namespace FusionCasualMMO
         public int     XP;               // 経験値
         public int     CurrentHealth;    // 今の HP
         public int     Coins;            // 所持コイン
+        public int     SkillPoints;      // 未使用のスキルポイント
+        public int     SkillRanksMask;   // 能力開放ノードのランク
+        public int     BurnDurationRanks; // 枝ごとの累計強化回数
+        public int     BurnDamageRanks;
+        public int     FreezeDurationRanks;
+        public int     ShatterDamageRanks;
+        public int     LifestealPowerRanks;
+        public int     BloodlustRanks;
         public float[] AbilityCooldowns; // 各アビリティのクールダウンの残り秒数
     }
 }

@@ -67,10 +67,20 @@ namespace FusionCasualMMO
         // 前回表示した値（変わったときだけ UI を書き換えるため。-1 は「まだ表示していない」）
         private Player _player;
         private int _lastHealth = -1;
+        private int _lastMaxHealth = -1;
         private int _lastXP = -1;
         private int _lastLevel = -1;
         private int _lastCoins = -1;
         private Area _lastArea;
+
+        private void Awake()
+        {
+            var skillTree = GetComponent<UISkillTree>();
+            if (skillTree == null)
+                skillTree = gameObject.AddComponent<UISkillTree>();
+
+            skillTree.Initialize(_gameManager, _playerName != null ? _playerName.font : TMP_Settings.defaultFontAsset);
+        }
 
         // 公開メソッド
 
@@ -165,7 +175,7 @@ namespace FusionCasualMMO
         private void UpdateUIValues(Player player, bool isFirstSetup)
         {
             // HP が変わったとき
-            if (_lastHealth != player.Health.CurrentHealth)
+            if (_lastHealth != player.Health.CurrentHealth || _lastMaxHealth != player.Health.MaxHealth)
             {
                 bool isAlive = player.Health.IsAlive;
 
@@ -179,11 +189,12 @@ namespace FusionCasualMMO
 
                 // 生死の表示を切り替え、HPバーの長さ（横の拡大率）と色を変える
                 _lastHealth = player.Health.CurrentHealth;
+                _lastMaxHealth = player.Health.MaxHealth;
 
                 _aliveGroup.SetActive(isAlive);
                 _deathGroup.SetActive(isAlive == false);
 
-                float healthProgress = _lastHealth / (float)player.Health.MaxHealth;
+                float healthProgress = _lastHealth / (float)_lastMaxHealth;
                 _healthProgress.transform.localScale = new Vector3(healthProgress, 1f, 1f);
                 _healthProgress.color = _healthGradient.Evaluate(healthProgress);
             }
