@@ -173,7 +173,7 @@ MonoBehaviour:
   _runnerPrefab: {fileID: 2382109156329011261, guid: 7189b7c33d080ae4e8cf346d625c78f9,
     type: 3}
   _loadingUI: {fileID: 1004827262066018929}
-  _gameScenePath: Assets/Scenes/Game.unity
+  _gameScenePath: Assets/Scenes/Game/Game.unity
   _logAllStatusChanges: 1
 --- !u!1 &7068548470644738366
 GameObject:

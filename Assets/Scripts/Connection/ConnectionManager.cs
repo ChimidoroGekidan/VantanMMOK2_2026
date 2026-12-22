@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Fusion;
 using UnityEngine;
@@ -43,7 +43,7 @@ namespace FusionCasualMMO
         private UILoading _loadingUI;
         // 切断したときに読み込み直すメインのゲームシーンのパス
         [SerializeField]
-        private string _gameScenePath = "Assets/Scenes/Game.unity";
+        private string _gameScenePath = "Assets/Scenes/Game/Game.unity";
 
         // true にすると、接続状態が変わるたびにコンソールへログを出す（デバッグ用）
         [SerializeField]

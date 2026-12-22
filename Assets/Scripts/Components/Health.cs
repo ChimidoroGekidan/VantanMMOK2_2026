@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Fusion;
 using UnityEngine;
 
@@ -12,6 +12,7 @@ namespace FusionCasualMMO
     // IInterestEnter：このオブジェクトが自分の「関心範囲（AoI）」に入ったときに通知を受けるインターフェース。
     public class Health : NetworkBehaviour, IInterestEnter
     {
+        public bool IsNetworkSpawned { get; private set; }
         // 公開メンバー
 
         // HPが0より大きければ生きている
@@ -156,6 +157,7 @@ namespace FusionCasualMMO
 
             // 生成時点までの被弾は演出済み扱いにする（途中参加で古い被弾演出が出ないように）
             _localHitCount = _hitCount;
+            IsNetworkSpawned = true;
         }
 
         public override void FixedUpdateNetwork()
@@ -189,6 +191,7 @@ namespace FusionCasualMMO
         /// </summary>
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
+            IsNetworkSpawned = false;
             // イベントの登録をすべて解除して、削除後に呼ばれないようにする
             HitReceived = null;
             HitReceivedRender = null;

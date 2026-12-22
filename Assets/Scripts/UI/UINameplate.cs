@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -94,6 +94,12 @@ namespace FusionCasualMMO
         private void LateUpdate()
         {
             // 表示中なら、中身（HP・レベルなど）を更新する
+            if (_owner == null || !_owner.IsNetworkSpawned || _owner.Object == null || !_owner.Object.IsValid || _owner.Health == null || !_owner.Health.IsNetworkSpawned || _owner.Health.Object == null || !_owner.Health.Object.IsValid || _cameraTransform == null)
+            {
+                SetVisible(false, true);
+                return;
+            }
+
             if (_isVisible == true)
             {
                 if (_owner.Object == null)

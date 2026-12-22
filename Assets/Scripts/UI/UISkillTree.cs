@@ -129,7 +129,8 @@ namespace FusionCasualMMO
             scaler.referenceResolution = new Vector2(1920f, 1080f);
             scaler.matchWidthOrHeight = 0.5f;
 
-            _toggleButton = CreateButton(canvasObject.transform, "スキル [K]", new Vector2(1f, 1f), new Vector2(-96f, -32f), new Vector2(164f, 48f), new Color(0.12f, 0.2f, 0.27f, 0.96f), 18);
+            _toggleButton = CreateButton(canvasObject.transform, "スキル [K]", Vector2.zero, new Vector2(817f, 412f), new Vector2(164f, 48f), new Color(0.12f, 0.2f, 0.27f, 0.96f), 18);
+            _toggleButton.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
             _toggleButton.onClick.AddListener(() => SetOpen(!_isOpen));
 
             _panel = CreatePanel(canvasObject.transform, "スキルツリー", new Vector2(1220f, 760f), new Color(0.035f, 0.055f, 0.075f, 0.97f));
@@ -158,7 +159,7 @@ namespace FusionCasualMMO
             viewportRect.anchoredPosition = new Vector2(0f, -18f);
 
             var viewportImage = viewportObject.GetComponent<Image>();
-            viewportImage.color = new Color(1f, 1f, 1f, 0f);
+            viewportImage.color = Color.white;
             viewportImage.raycastTarget = true;
             viewportObject.GetComponent<Mask>().showMaskGraphic = false;
 
@@ -189,7 +190,7 @@ namespace FusionCasualMMO
 
             int capturedIndex = rootIndex;
             _rootButtons[rootIndex] = CreateButton(card.transform, "能力開放", new Vector2(1f, 0f), new Vector2(-10f, 4f), new Vector2(120f, 28f), new Color(0.12f, 0.39f, 0.46f), 12);
-            _rootButtonLabels[rootIndex] = _rootButtons[rootIndex].GetComponentInChildren<TextMeshProUGUI>();
+            _rootButtonLabels[rootIndex] = _rootButtons[rootIndex].GetComponentInChildren<TextMeshProUGUI>(true);
             _rootButtons[rootIndex].onClick.AddListener(() =>
             {
                 if (_player != null)
@@ -207,7 +208,7 @@ namespace FusionCasualMMO
             for (int branch = 0; branch < BranchNodeIds.Length; branch++)
             {
                 int totalRanks = _player.GetSkillRank(BranchNodeIds[branch]);
-                maximumVisibleStage = Mathf.Max(maximumVisibleStage, SkillTreeRules.GetStageNumber(totalRanks));
+                maximumVisibleStage = Mathf.Max(maximumVisibleStage, SkillTreeRules.GetStageNumber(totalRanks) + 1);
             }
 
             float contentHeight = Mathf.Max(570f, 266f + (maximumVisibleStage - 1) * 142f);
@@ -252,7 +253,7 @@ namespace FusionCasualMMO
                     CreateTreeConnection(rootX, junctionY, branchX, junctionY, rootColor);
                     CreateTreeConnection(branchX, junctionY, branchX, 134f, rootColor);
 
-                    int visibleStages = Mathf.Max(1, SkillTreeRules.GetStageNumber(_player.GetSkillRank(BranchNodeIds[branch])));
+                    int visibleStages = Mathf.Max(1, SkillTreeRules.GetStageNumber(_player.GetSkillRank(BranchNodeIds[branch])) + 1);
                     for (int stage = 1; stage < visibleStages; stage++)
                     {
                         float previousBottom = 190f + (stage - 1) * 142f + 56f;
@@ -272,9 +273,9 @@ namespace FusionCasualMMO
             bool rootUnlocked = _player.GetSkillRank(RootNodeIds[branch / 2]) > 0;
             Color branchColor = BranchColors[branch / 2];
 
-            for (int stage = 1; stage <= currentStage; stage++)
+            for (int stage = 1; stage <= currentStage + 1; stage++)
             {
-                int rank = stage < currentStage ? SkillTreeRules.GetStageRankCap(stage) : currentStageRank;
+                int rank = stage < currentStage ? SkillTreeRules.GetStageRankCap(stage) : stage == currentStage ? currentStageRank : 0;
                 int rankCap = SkillTreeRules.GetStageRankCap(stage);
                 float centerY = 190f + (stage - 1) * 142f;
                 var card = CreateTreeCard($"{BranchNames[branch]} Stage {stage}", BranchCenters[branch], centerY, new Vector2(172f, 112f), branchColor);
@@ -283,12 +284,14 @@ namespace FusionCasualMMO
                 CreateText(card.transform, "Rank", $"ランク {rank}/{rankCap}", new Vector2(0f, -8f), new Vector2(150f, 18f), 11, TextAlignmentOptions.Center, Color.white);
 
                 var upgradeButton = CreateButton(card.transform, "強化", new Vector2(0.5f, 0f), new Vector2(0f, 3f), new Vector2(128f, 24f), new Color(0.12f, 0.39f, 0.46f), 11);
-                var label = upgradeButton.GetComponentInChildren<TextMeshProUGUI>();
+                var label = upgradeButton.GetComponentInChildren<TextMeshProUGUI>(true);
                 bool currentNode = stage == currentStage;
                 upgradeButton.interactable = currentNode && rootUnlocked && _player.SkillPoints >= SkillTreeRules.PointsPerRank;
 
                 if (rootUnlocked == false)
                     label.text = "能力開放が必要";
+                else if (stage > currentStage)
+                    label.text = "前の段階を強化";
                 else if (currentNode && _player.SkillPoints < SkillTreeRules.PointsPerRank)
                     label.text = "ポイント不足";
                 else if (currentNode)

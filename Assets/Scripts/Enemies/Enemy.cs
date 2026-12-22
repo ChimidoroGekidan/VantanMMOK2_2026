@@ -1,4 +1,4 @@
-﻿using Fusion;
+using Fusion;
 using Fusion.Addons.Drawing;
 using UnityEngine;
 using UnityEngine.AI;
@@ -504,7 +504,7 @@ namespace FusionCasualMMO
             if (Application.isPlaying == false)
                 return;
 
-            if (Object == null)
+            if (!IsNetworkSpawned || Object == null || !Object.IsValid)
                 return; // 敵がまだスポーンしていない
 
             // 移動中なら、目的地までの線と球を赤で描く

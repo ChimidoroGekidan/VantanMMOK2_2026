@@ -1,4 +1,4 @@
-﻿using Fusion;
+using Fusion;
 using Fusion.Addons.FSM;
 using Fusion.Addons.SimpleKCC;
 using UnityEngine;
@@ -13,6 +13,7 @@ namespace FusionCasualMMO
     // ContextBehaviour<SceneContext>：NetworkBehaviour に「Context（シーン共通の管理クラスへの参照）」を足した基底クラス。
     public abstract class Agent : ContextBehaviour<SceneContext>
     {
+        public bool IsNetworkSpawned { get; private set; }
         // 公開メンバー
         // 他のスクリプトから各コンポーネントを読み取れるようにするためのプロパティ
         public SimpleKCC               KCC                     => _kcc;                    // 移動・当たり判定（キャラクターコントローラー）
@@ -83,6 +84,7 @@ namespace FusionCasualMMO
         /// </summary>
         public override void Spawned()
         {
+            IsNetworkSpawned = true;
             // すべてのセンサーに「持ち主は自分」と教えておく
             for (int i = 0; i < _sensors.Length; i++)
             {
@@ -94,6 +96,11 @@ namespace FusionCasualMMO
         /// FixedUpdateNetwork：ネットワークの1ティック（一定間隔）ごとに呼ばれる処理（FixedUpdate のネットワーク版）。
         /// ゲームの状態を変える処理はここに書く。
         /// </summary>
+        public override void Despawned(NetworkRunner runner, bool hasState)
+        {
+            IsNetworkSpawned = false;
+        }
+
         public override void FixedUpdateNetwork()
         {
             // 地形の下に落ちてしまった（Y座標が -20 より下）なら、大ダメージを与えて倒す
