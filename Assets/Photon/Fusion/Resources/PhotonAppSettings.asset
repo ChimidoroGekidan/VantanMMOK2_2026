@@ -32,4 +32,4 @@ MonoBehaviour:
     NetworkLogging: 1
     ClientLogging: 1
     encryptionMode: 0
-    emptyRoomTtl: 300000
+    emptyRoomTtl: 0

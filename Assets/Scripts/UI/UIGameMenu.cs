@@ -176,9 +176,13 @@ namespace FusionCasualMMO
                 return;
             }
 
-            // ゲーム画面では、Enter/Esc キーでカーソルのロック/解除を行う。
+            // ゲーム画面では、Esc キーでカーソルのロック/解除を行う。
+            // （元は Enter キーでも開閉していたが、チャットの送信と重なるため Esc だけにした）
             UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
+            // キーボードがあり、このフレームで Esc キーが押されたら
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame
+            // ただし、チャットを使っている最中は無視する（Esc で入力を取り消したときに、メニューまで開かないようにする）
+            && ChatUI.IsChatActive == false)
             {
                 TogglePanelVisibility();
             }
