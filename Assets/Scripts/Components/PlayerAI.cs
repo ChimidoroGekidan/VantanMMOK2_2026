@@ -157,7 +157,7 @@ namespace FusionCasualMMO.PlayerAI
         private void Update()
         {
             // エディター上では、プレイヤーAI のオン/オフを切り替えられる（I キー）
-            if (Keyboard.current != null && Keyboard.current.iKey.wasPressedThisFrame)
+            if (Keyboard.current != null && Keyboard.current.iKey.wasPressedThisFrame && ChatUI.IsChatActive == false)
             {
                 // プレイヤーAI を切り替える
                 _runPlayerAI = !_runPlayerAI;
