@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -71,6 +71,14 @@ namespace FusionCasualMMO
         private int _lastLevel = -1;
         private int _lastCoins = -1;
         private Area _lastArea;
+
+        private void Awake()
+        {
+            var tree = GetComponent<UISkillTree>();
+            if (tree == null)
+                tree = gameObject.AddComponent<UISkillTree>();
+            tree.Initialize(_gameManager, _playerName != null ? _playerName.font : TMP_Settings.defaultFontAsset);
+        }
 
         // 公開メソッド
 
