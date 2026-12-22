@@ -1525,7 +1525,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u97F3"
+  m_text: "\u97F3\u91CF\u8ABF\u6574"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: f085e362003b0d149b1726dd1da8d33d, type: 2}
   m_sharedMaterial: {fileID: 4761186100668794386, guid: f085e362003b0d149b1726dd1da8d33d,
@@ -3168,7 +3168,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Lv.88"
+  m_text: Lv.88
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 453965ba5d669fb42b4a1960236371f6, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 45d1ca72b341c8442940b806eaed22c9, type: 2}
@@ -4052,7 +4052,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -74.437256, y: -54.75}
+  m_AnchoredPosition: {x: -74.4375, y: -54.75}
   m_SizeDelta: {x: 105.9438, y: 51.9814}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8663707272989916138
