@@ -79,11 +79,11 @@ namespace FusionCasualMMO
 
             // 行き先のシーンを検証する
             // （ビルド設定に登録されたシーンの番号を、パスから探す。見つからなければ -1）
-            var scenePath = $"Assets/Scenes/{_targetSceneName}.unity";
+            var scenePath = $"Assets/Scenes/{_targetSceneName}/{_targetSceneName}.unity";
             int sceneIndex = SceneUtility.GetBuildIndexByScenePath(scenePath);
             if (sceneIndex < 0)
             {
-                Debug.LogError("Scene with path {scenePath} not found");
+                Debug.LogError($"Scene with path {scenePath} not found");
                 return;
             }
 

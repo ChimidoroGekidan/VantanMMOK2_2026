@@ -370,7 +370,7 @@ namespace FusionCasualMMO
             #if UNITY_EDITOR
                 // デバッグ用：自分のキャラクターで L キーを押すとレベルが上がる
                 UnityEngine.InputSystem.Keyboard keyboard = UnityEngine.InputSystem.Keyboard.current;
-                if (keyboard != null && keyboard.lKey.wasPressedThisFrame && HasStateAuthority)
+                if (keyboard != null && keyboard.lKey.wasPressedThisFrame && HasStateAuthority && ChatUI.IsChatActive == false)
                 {
                     RPC_LevelUp();
                 }
