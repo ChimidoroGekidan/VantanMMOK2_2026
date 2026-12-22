@@ -1,4 +1,4 @@
-﻿namespace FusionCasualMMO
+namespace FusionCasualMMO
 {
     /// <summary>
     /// Player クラスの一部のコードは、Unity のクライアントとカスタムプラグイン（サーバー側）とで共有されている。
@@ -7,6 +7,33 @@
     // partial：1つのクラスを複数のファイルに分けて書ける。残りは Components/Player.cs にある。
     public partial class Player
     {
+        [Fusion.PluginCodeExportSettings(Fusion.PluginExportOptions.Export)]
+        public void TryUpgradeSkill(int index)
+        {
+            if (index < 0 || index >= SkillTreeRules.NodeCount || _skillPoints < SkillTreeRules.PointsPerRank)
+                return;
+            var id = (SkillNodeId)index;
+            int prerequisite = SkillTreeRules.GetPrerequisiteIndex(index);
+            if (GetSkillRank(id) >= SkillTreeRules.GetMaxRank(index)
+                || (prerequisite >= 0 && GetSkillRank((SkillNodeId)prerequisite) == 0))
+                return;
+            switch (id)
+            {
+                case SkillNodeId.Burning: _skillRanksMask |= 1; break;
+                case SkillNodeId.Freezing: _skillRanksMask |= 2; break;
+                case SkillNodeId.Lifesteal: _skillRanksMask |= 4; break;
+                case SkillNodeId.BurnDuration: _burnDurationRanks++; break;
+                case SkillNodeId.BurnDamage: _burnDamageRanks++; break;
+                case SkillNodeId.FreezeDuration: _freezeDurationRanks++; break;
+                case SkillNodeId.ShatterDamage: _shatterDamageRanks++; break;
+                case SkillNodeId.LifestealPower: _lifestealPowerRanks++; break;
+                case SkillNodeId.Bloodlust: _bloodlustRanks++; break;
+                default: return;
+            }
+            _skillPoints -= SkillTreeRules.PointsPerRank;
+            _skillTreeRevision++;
+        }
+
         /// <summary>
         /// 経験値を加え、必要な量に達したらレベルを上げる。
         /// </summary>
@@ -24,6 +51,7 @@
                 // （必要な経験値ぶんを引き、余りは次のレベルに持ち越す）
                 _xp -= levelData.XP;
                 _level++;
+                _skillPoints += SkillTreeRules.PointsPerRank;
 
                 // レベルアップするとプレイヤーのHPが回復する
                 Health.Heal(1000);
